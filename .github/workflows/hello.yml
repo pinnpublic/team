@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-and-deploy:
-    runs-on: ubuntu:24.04
+    runs-on: ubuntu-24.04
     steps:
     - name: 깃헙 액션 테스트
       run: |
