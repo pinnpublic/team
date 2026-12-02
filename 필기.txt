@@ -1,0 +1,26 @@
+team 프로젝트
+
+1. application.yml
+
+2. 파일 생성하기
+- "com.test.java.controller" > "MainController.java"
+- templates > "index.html"
+
+3. Dockerfile
+
+4. 로컬 저장소 + Github 저장소
+
+5. Github Actions
+
+
+
+
+
+
+
+
+
+
+
+
+
