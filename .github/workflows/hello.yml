@@ -10,5 +10,5 @@ jobs:
     runs-on: ubuntu:24.04
     steps:
     - name: 깃헙 액션 테스트
-           run: |
-             echo "안녕하세요. 홍길동입니다."
+      run: |
+        echo "안녕하세요. 홍길동입니다."
