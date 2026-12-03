@@ -55,7 +55,7 @@ jobs:
         name: deploy-files
         path: |
           docker-compose.yml
-          script.sql
+          scripts/init.sql
 
   deploy:
     needs: build
@@ -86,8 +86,7 @@ jobs:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
-          # [수정됨] 콤마로 구분된 한 줄로 변경
-          source: "docker-compose.yml, script.sql"
+          source: "docker-compose.yml,scripts/init.sql"
           target: "/home/ubuntu/my-project"
 
       # 4. EC2에 SSH로 접속하여 배포 스크립트를 실행합니다.
@@ -98,17 +97,29 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            # 1. 이제 이 디렉터리와 파일들이 존재함
+            # 명령이 실패하면 배포를 중단합니다.
+            set -e
+
+            # 1. 배포 디렉터리로 이동하고 환경 설정 파일을 생성합니다.
             cd /home/ubuntu/my-project
-            echo DOCKER_USERNAME=${{ secrets.DOCKER_USERNAME }} > .env
+
+            # 환경 설정 파일을 현재 사용자만 읽고 쓸 수 있게 합니다.
+            umask 077
+            cat > .env <<'EOF'
+            DOCKER_USERNAME=${{ secrets.DOCKER_USERNAME }}
+            DB_URL='${{ secrets.DB_URL }}'
+            DB_USERNAME='${{ secrets.DB_USERNAME }}'
+            DB_PASSWORD='${{ secrets.DB_PASSWORD }}'
+            EOF
+            chmod 600 .env
 
             # 2. Build 단계에서 푸시한 최신 이미지를 PULL 받습니다.
             sudo docker pull ${{ secrets.DOCKER_USERNAME }}/team:latest
 
-            # 3. docker-compose.yml을 기반으로 기존 컨테이너와 *볼륨*을 삭제합니다.
-            sudo docker compose down -v
+            # 3. 기존 컨테이너를 중지하고 삭제합니다. DB 데이터 볼륨은 유지합니다.
+            sudo docker compose down
 
-            # 4. 새 컨테이너를 시작합니다. (oracle이 script.sql을 실행)
+            # 4. 새 컨테이너를 시작합니다. (Oracle 최초 초기화 시 scripts/init.sql 실행)
             sudo docker compose up -d
 
             # 5. 사용하지 않는 Docker 이미지를 정리합니다.
