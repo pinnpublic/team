@@ -17,6 +17,25 @@
     <div>여섯</div>
     <div>일곱</div>
     
+    <h2>주소록</h2>
+    
+    <table>
+        <tr>
+            <th>번호</th>
+            <th>이름</th>
+            <th>나이</th>
+            <th>성별</th>
+            <th>주소</th>
+        </tr>
+        <tr th:each="item : ${list}">
+            <td th:text="${item.seq}"></td>
+            <td th:text="${item.name}"></td>
+            <td th:text="${item.age}"></td>
+            <td th:text="${item.gender}"></td>
+            <td th:text="${item.address}" class="left"></td>
+        </tr>
+    </table>
+    
 </body>
 </html>
 

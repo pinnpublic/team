@@ -1,0 +1,55 @@
+services:
+
+  oracle:
+    container_name: oracle
+    image: gvenzl/oracle-xe:18.4.0
+    restart: unless-stopped
+    environment:
+      ORACLE_PASSWORD: ${DB_PASSWORD}
+      ORACLE_CHARACTERSET: AL32UTF8
+      NLS_LANG: .AL32UTF8
+      TZ: Asia/Seoul
+    ports:
+      - "1521:1521"
+      - "5500:5500"
+    volumes:
+      - volume-address:/opt/oracle/oradata
+      - ./scripts:/container-entrypoint-initdb.d
+    networks:
+      - network-address
+    healthcheck:
+      test: ["CMD-SHELL", "echo 'select 1 from dual;' | sqlplus -L -s springboot/java1234@//localhost:1521/XEPDB1 | grep -qE '^[[:space:]]*1[[:space:]]*$'"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 60s
+
+  address:
+    container_name: address
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      oracle:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DB_URL: ${DB_URL}
+      SPRING_DB_USERNAME: ${DB_USERNAME}
+      SPRING_DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "8080:8080"
+    networks:
+      - network-address
+
+volumes:
+  volume-address:
+    name: volume-address
+
+networks:
+  network-address:
+    name: network-address
+    driver: bridge
+
+

@@ -12,6 +12,28 @@ team 프로젝트
 
 5. Github Actions
 
+================================= 스프링 부트 
+================================= 스프링 부트 + DB
+
+
+1. build.gradle 주석 풀기
+
+2. application.yml
+- JPA 추가
+
+3. 파일 생성하기
+- "scripts" > "init.sql"
+- "com.test.java.entity" > "Address.java"
+- "com.test.java.repository" > "AddressRepository.java"(I)
+
+4. 도커 컴포즈
+- "docker-compose.yml"
+
+5. 깃헙 > screts 등록
+
+
+
+
 
 
 
