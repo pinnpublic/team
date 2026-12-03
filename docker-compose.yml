@@ -26,9 +26,7 @@ services:
 
   address:
     container_name: address
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ${DOCKER_USERNAME}/team:latest
     restart: unless-stopped
     depends_on:
       oracle:
